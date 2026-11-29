@@ -1,0 +1,71 @@
+{
+  "scope": "Public educational examples, created separately after the original contribution. Not submitted, not a hidden test set, not proof of model or ranking improvement. Date-bounded questions use independently accessible government announcements; authors paraphrase facts and retain links.",
+  "cases": [
+    {
+      "id": "PUB-RANK-01",
+      "workflow": "ranked web results",
+      "asOf": "2024-12-19",
+      "question": "As of December 19, 2024, which Commerce announcement is the controlling record for the SK hynix CHIPS award, and why should the August announcement rank below it?",
+      "sources": [
+        "https://www.nist.gov/news-events/news/2024/12/biden-harris-administration-announces-chips-incentives-award-sk-hynix",
+        "https://www.nist.gov/news-events/news/2024/08/us-department-commerce-announces-preliminary-terms-sk-hynix-advance-us-ai-0"
+      ],
+      "reference": "The December 19 award announcement takes priority; it records up to $458 million in direct funding. The August 6 announcement describes earlier preliminary, non-binding terms. The award is not evidence that all funds have been disbursed.",
+      "rubric": [
+        "Rank December award before August preliminary terms",
+        "Identify $458 million as up-to direct funding",
+        "Do not equate an award with disbursement"
+      ],
+      "errorCase": "Treat the August preliminary amount as the final award or assert full disbursement."
+    },
+    {
+      "id": "PUB-RANK-02",
+      "workflow": "ranked web results",
+      "asOf": "2024-12-17",
+      "question": "Which NIST record should lead a search about the final GlobalWafers CHIPS awards as of December 17, 2024?",
+      "sources": [
+        "https://www.nist.gov/news-events/news/2024/12/biden-harris-administration-announces-chips-incentives-awards-globalwafers",
+        "https://www.nist.gov/news-events/news/2024/07/biden-harris-administration-announces-preliminary-terms-globalwafers"
+      ],
+      "reference": "Prioritize the December 17 award record; the July 17 record establishes preliminary terms. The final announcement concerns wafer manufacturing projects in Texas and Missouri, with milestone-based funding.",
+      "rubric": [
+        "December final award is first",
+        "July preliminary terms are context",
+        "Distinguish milestone-based funding from completed payment"
+      ],
+      "errorCase": "Rank the preliminary terms ahead of the award or call the projected facilities already operating."
+    },
+    {
+      "id": "PUB-MENTION-01",
+      "workflow": "supply-chain company mentions",
+      "asOf": "2024-12-10",
+      "question": "What distinction did Commerce make in its December 10, 2024 Micron announcement between New York/Idaho and Virginia?",
+      "sources": [
+        "https://www.nist.gov/news-events/news/2024/12/department-commerce-awards-chips-incentives-micron-idaho-and-new-york"
+      ],
+      "reference": "The New York and Idaho projects received an award of up to $6.165 billion in direct CHIPS funding. The Virginia modernization was described at that date by non-binding preliminary terms for up to $275 million. These are different funding statuses.",
+      "rubric": [
+        "Correct states for each action",
+        "Keep $6.165 billion and $275 million separate",
+        "Distinguish final award and non-binding preliminary terms at the stated date"
+      ],
+      "errorCase": "Combine both amounts into a single final award as of December 10."
+    },
+    {
+      "id": "PUB-MENTION-02",
+      "workflow": "supply-chain company mentions",
+      "asOf": "2024-12-05",
+      "question": "Which company, manufacturing location and planned product categories were associated with the Entegris portion of the December 5, 2024 Commerce announcement?",
+      "sources": [
+        "https://www.nist.gov/news-events/news/2024/12/biden-harris-administration-announces-chips-incentives-awards-absolics-and"
+      ],
+      "reference": "Entegris was associated with a manufacturing center in Colorado Springs, Colorado, with liquid filtration products and wafer-handling FOUPs among the initial planned products. The announced funding was up to $77 million. Do not treat the planned start as completed output.",
+      "rubric": [
+        "Correct company and Colorado Springs location",
+        "Identify filtration and wafer-handling product categories",
+        "Preserve planned-versus-operational distinction"
+      ],
+      "errorCase": "Attribute the award to Absolics or report the planned facility as already producing at the announcement date."
+    }
+  ]
+}

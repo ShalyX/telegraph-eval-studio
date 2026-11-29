@@ -1,0 +1,14 @@
+{
+  "name": "telegraph-eval-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first Intent readiness and evidence assurance workbench for Telegraph",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

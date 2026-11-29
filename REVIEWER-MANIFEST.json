@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "scope": "Public-safe reviewer source, fictional fixture and separate public government-reference examples; no private data, real rows, personal contributor address, credentials or adapter weights",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "277bc54f3cfa1a23f0bbacbc862465fa9f67a55fea857773468d5d0edb4c2146"
+    },
+    {
+      "path": "CONTRIBUTION-EVIDENCE.md",
+      "sha256": "3b89ec3b88e108bc3db822280f1b3bce77611fdc2111e901e60fce1025066e32"
+    },
+    {
+      "path": "MISSION-COVERAGE.md",
+      "sha256": "bfd663bd2e007906074b5b121dbf381822a59c0c24121f243962d4e32ef5c60a"
+    },
+    {
+      "path": "PUBLIC-REFERENCE-CASES.json",
+      "sha256": "4a048d342c0965705a556b4b8f3734a86d04308943234ada0c5679ef0d5f12f9"
+    },
+    {
+      "path": "README.md",
+      "sha256": "340e867bf5838fc6634cfb0bba8461eabe5953a53fec90cfd6fb5ff370c786a9"
+    },
+    {
+      "path": "REVIEWER-ACCEPTANCE.md",
+      "sha256": "d64248623420d5274e460dd3c31af96928fcedcf6abbd0c0387c0a00e88ecb3f"
+    },
+    {
+      "path": "SYNTHETIC-SOURCES.md",
+      "sha256": "19b94e9ece466e18a0ef4395bfb91f906e8ec9ce78ce6a9a797f657d789ac9fc"
+    },
+    {
+      "path": "app/lib/audit-recovery.mjs",
+      "sha256": "360682cc453e098a29f2b4b1d82b337abc70cc6cf46062b882603f5865d0c1b5"
+    },
+    {
+      "path": "app/lib/audit.mjs",
+      "sha256": "b87c6f25070fe4a59556897787bdfe9c19fed35e71c1d5ceda1dcaba04bd0305"
+    },
+    {
+      "path": "app/lib/core.mjs",
+      "sha256": "7bc6179749c4470de52c4a28e0999498a17bf1a6f353e7280729bab961973168"
+    },
+    {
+      "path": "app/lib/evidence-export.mjs",
+      "sha256": "e1ecf066efb0baf02e145defde15a332aab7ad7e288ebb172647a6e52420c31c"
+    },
+    {
+      "path": "app/lib/network.mjs",
+      "sha256": "b8ade66e27cd2ef6cf0ed568f67bec7861618af841e87ce1589bc96d28d8ddbc"
+    },
+    {
+      "path": "app/lib/quality-sensitivity.mjs",
+      "sha256": "aa5d0289b78c494dfb0bc3cf87c14e66e57ab441245a17e55f534592d84f6d60"
+    },
+    {
+      "path": "app/lib/source-review.mjs",
+      "sha256": "c37669b8c22eddc0d9b43a8e93bf0ef77ee6c85c5b3aa7417ee2d997e6d128d3"
+    },
+    {
+      "path": "app/lib/submission-batches.mjs",
+      "sha256": "5fd5e27c1ebab3880929556513ca2bff1f8176e44067b375d6899cf0cdde16e6"
+    },
+    {
+      "path": "app/lib/submission.mjs",
+      "sha256": "76cef14d0f1495a84d72aa09888c24aa683d1b5f247f0c3b18a713d7a48d2ec7"
+    },
+    {
+      "path": "app/package.json",
+      "sha256": "9c0551361f1030144a68b2c2c9eafd71d60e858c7324d495b72e70149edd3f6d"
+    },
+    {
+      "path": "app/public/app.js",
+      "sha256": "162bc537d034dc6a29962c26b48a78e9a18ec310551723b60e5cdfee7922c8c3"
+    },
+    {
+      "path": "app/public/favicon.svg",
+      "sha256": "e1fb02ed2bd63905bea8ac4e3fed38202b4fc1f8ebbab3305b64df84511c384f"
+    },
+    {
+      "path": "app/public/index.html",
+      "sha256": "32d34e7822ec3bbff20ae127d499322ad62ead706ed889a45460d57decc667bd"
+    },
+    {
+      "path": "app/public/styles.css",
+      "sha256": "f76b1ecf7d70628ace145ee85d58944fc6baf3219b77dcc5d853b2956d9694e2"
+    },
+    {
+      "path": "app/scripts/quality_order_sensitivity.py",
+      "sha256": "d64d55f5699dabbdd5f76c26ccc52e505ae06220d21630369525c3f8a72b9e63"
+    },
+    {
+      "path": "app/scripts/quality_sensitivity_matrix.py",
+      "sha256": "bf1ad9c0e19586d04a02361a75b15d12d6ec2a62c9917c0259f8a553b153a54e"
+    },
+    {
+      "path": "app/server.mjs",
+      "sha256": "3fdbd52706641948e0e4232be421e57a308a981525bdd019d29af38757c96838"
+    },
+    {
+      "path": "app/test/audit-recovery.test.mjs",
+      "sha256": "6a25bbaf07585e7ed79d95f9266baacc23a1c89ab23359089bbcbb8716ed4fcc"
+    },
+    {
+      "path": "app/test/audit.test.mjs",
+      "sha256": "86b93d9247f1d2818a16a61842c073cd6bc4537661998349dba629bb56a34473"
+    },
+    {
+      "path": "app/test/core.test.mjs",
+      "sha256": "9fc8021e81d751831a14d5d129eae4518f681b09950445408f6bed0221d8a629"
+    },
+    {
+      "path": "app/test/evidence-export.test.mjs",
+      "sha256": "a4fa51c78f8d351b9393a469bd48ec1d26d17547398b45e26202ab762e29af2f"
+    },
+    {
+      "path": "app/test/intent-registry.test.mjs",
+      "sha256": "383892438919b578cf543e46f419e5905c1499cdba357f72ac60cec934bb24b4"
+    },
+    {
+      "path": "app/test/material-adversarial.test.mjs",
+      "sha256": "0b417989e8b8bb589c80e5abe1678b9856abf5a2eea9a4872a62920bb2128a2c"
+    },
+    {
+      "path": "app/test/network.test.mjs",
+      "sha256": "fa3c043f95fbe52477c3597024e98d9037f3030bf11eef903f52d4d559e00653"
+    },
+    {
+      "path": "app/test/quality-sensitivity.test.mjs",
+      "sha256": "5c84f043e4dba98e25fea557867dccac18ebafe4042a41da7b288eed52cb604d"
+    },
+    {
+      "path": "app/test/reviewer-boundary.test.mjs",
+      "sha256": "1055b41f2060d9a371d084757f673b23c12c9b9d2f1ee3e91ba51c735b318827"
+    },
+    {
+      "path": "app/test/source-review.test.mjs",
+      "sha256": "79a63117e1eda2a2259b5f72d4723f48686ba5cbbb7ed258906a67951a02da00"
+    },
+    {
+      "path": "app/test/submission-batches.test.mjs",
+      "sha256": "7bcc714c2180b33ccc428d6f05ab6b40d837acf9b5bf0dbf2dd27b8845fbd02f"
+    },
+    {
+      "path": "app/test/submission.test.mjs",
+      "sha256": "c39b71dc6286cba7c893bf2f1e16afb740afa1712c9591f4c612367592e0a075"
+    },
+    {
+      "path": "app/test/workflow-coverage.test.mjs",
+      "sha256": "51f7b28cb960880b4313db7a78f63f2fc0089e35d7d6397c6ca839dc80ad3272"
+    },
+    {
+      "path": "invalid-duplicate.jsonl",
+      "sha256": "795c3e3a6c67d03a561315acec137014aa76781937fd99cee12b9b49220cc30f"
+    },
+    {
+      "path": "reviewer-synthetic.csv",
+      "sha256": "526e9bc858c58ba8bf6363e61290a38964095403b48f848bf9e990694c4e8c21"
+    },
+    {
+      "path": "reviewer-synthetic.jsonl",
+      "sha256": "95798f03c3ff77c332e92c33acf9a4f28a64509fec46929753cc10bb69ee85e5"
+    }
+  ],
+  "offlineTests": 83,
+  "testFiles": 13,
+  "browserAcceptance": 38,
+  "browserViews": {
+    "desktop": 9,
+    "mobile": 9
+  },
+  "quality": "FAIL_SYNTHETIC_EXPECTED_NEGATIVE_CASE",
+  "protocolWrite": false,
+  "privateRealWorkflowAcceptance": 18,
+  "publicReferenceCases": 4
+}
