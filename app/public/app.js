@@ -696,7 +696,7 @@ function renderQuality() {
 function renderNetwork() {
   const network = appState.network;
   if (!network) {
-    return `<section class="panel empty-panel"><div class="empty-icon">◈</div><h3>No live network snapshot yet</h3><p>Refresh six read-only Telegraph endpoints. Each result is timestamped, hashed and stored locally.</p><button class="button button-primary" type="button" data-action="refresh-network">Refresh live network ↻</button></section>`;
+    return `<section class="panel empty-panel"><div class="empty-icon">◈</div><h3>No live network snapshot yet</h3><p>Refresh the configured read-only Telegraph endpoints. Each result is timestamped, hashed and stored locally.</p><button class="button button-primary" type="button" data-action="refresh-network">Refresh live network ↻</button></section>`;
   }
   const pool = network.pool || {};
   const snapshot = pool.activeSnapshot || {};
@@ -1031,8 +1031,12 @@ async function perform(action, button) {
     }
     if (action === "refresh-network") {
       const result = await api("/api/network/refresh", { method: "POST", body: {} });
-      const okCount = Object.values(result.network.endpoints).filter((endpoint) => endpoint.status === "OK").length;
-      toast(`Live network refresh complete: ${okCount}/6 endpoints OK.`, okCount === 6 ? "success" : "error");
+      const configured = Object.values(result.network.endpoints)
+        .filter((endpoint) => endpoint.status !== "NOT_CONFIGURED");
+      const okCount = configured.filter((endpoint) => endpoint.status === "OK").length;
+      const complete = okCount === configured.length;
+      const summary = `Telegraph refresh: ${okCount}/${configured.length} endpoints succeeded`;
+      toast(complete ? summary : `${summary}. See Network state.`, complete ? "success" : "error");
       if (activeView === "overview") activeView = "network";
     }
     if (action === "run-readiness") {
