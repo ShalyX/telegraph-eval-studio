@@ -1457,9 +1457,43 @@ const server = createServer(async (req, res) => {
     }
     if (!existsSync(filePath) || !statSync(filePath).isFile()) return sendText(res, 404, "Not found.");
     const data = readFileSync(filePath);
+    const isVideo = extname(filePath).toLowerCase() === ".mp4";
+    if (isVideo && req.headers.range) {
+      const match = /^bytes=(\\d*)-(\\d*)$/.exec(String(req.headers.range));
+      if (!match || (!match[1] && !match[2])) {
+        res.writeHead(416, { "Content-Range": `bytes */${data.length}`, "Accept-Ranges": "bytes", "Cache-Control": "no-store" });
+        return res.end();
+      }
+      let start;
+      let end;
+      if (!match[1]) {
+        const suffixLength = Number(match[2]);
+        start = Math.max(0, data.length - suffixLength);
+        end = data.length - 1;
+      } else {
+        start = Number(match[1]);
+        end = match[2] ? Number(match[2]) : data.length - 1;
+      }
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= data.length || end < start) {
+        res.writeHead(416, { "Content-Range": `bytes */${data.length}`, "Accept-Ranges": "bytes", "Cache-Control": "no-store" });
+        return res.end();
+      }
+      end = Math.min(end, data.length - 1);
+      const chunk = data.subarray(start, end + 1);
+      res.writeHead(206, {
+        "Content-Type": "video/mp4",
+        "Content-Length": chunk.length,
+        "Content-Range": `bytes ${start}-${end}/${data.length}`,
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-store"
+      });
+      if (req.method === "HEAD") return res.end();
+      return res.end(chunk);
+    }
     res.writeHead(200, {
       "Content-Type": contentType(filePath),
       "Content-Length": data.length,
+      ...(isVideo ? { "Accept-Ranges": "bytes" } : {}),
       "Cache-Control": "no-store"
     });
     if (req.method === "HEAD") return res.end();
