@@ -1459,7 +1459,7 @@ const server = createServer(async (req, res) => {
     const data = readFileSync(filePath);
     const isVideo = extname(filePath).toLowerCase() === ".mp4";
     if (isVideo && req.headers.range) {
-      const match = /^bytes=(\\d*)-(\\d*)$/.exec(String(req.headers.range));
+      const match = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range));
       if (!match || (!match[1] && !match[2])) {
         res.writeHead(416, { "Content-Range": `bytes */${data.length}`, "Accept-Ranges": "bytes", "Cache-Control": "no-store" });
         return res.end();
