@@ -33,3 +33,11 @@ Checked 2026-11-28T23:01:27Z against a freshly extracted copy of the reviewer ZI
 - Historical contribution totals and official checks are separately documented in CONTRIBUTION-EVIDENCE.md. The v70 candidate remains NOT SUBMITTED.
 - No signature, upload, protocol write, per-row usage claim, ranking-improvement claim or organizer attestation is asserted.
 - This is an author-run acceptance record, not independent organizer verification.
+
+## Follow-on route and network verification ? 3 December 2026
+
+- Public offline suite after the inherited-family-route correction: **84/84 PASS** across 13 test files.
+- JavaScript syntax checks are run separately on the changed server, core and browser files.
+- A fresh reviewer-app network refresh at `2026-12-03T02:00:57.313Z` returned HTTP 200 for all five configured public GET endpoints.
+- The app now identifies `WEB_SEARCH_GENERAL` as an inherited judgment route through `WEB_SEARCH`, and confirms active family canonical registration 645. The child lookup returns zero entries; this is not treated as a failure because the resolver explicitly reports inheritance.
+- This follow-on is an offline regression plus live HTTP/API check, **not** a new 38-view browser acceptance run. The 38/38 desktop/mobile browser sweep above remains dated 28 November 2026.

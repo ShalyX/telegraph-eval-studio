@@ -1,3 +1,10 @@
+# Local state, credentials and generated archives
 app/.local/
-*.zip
+app/runtime/
+app/config.json
+app/.env
+app/.env.*
+app/node_modules/
 node_modules/
+*.zip
+.DS_Store

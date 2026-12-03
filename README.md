@@ -1,33 +1,88 @@
-# Telegraph Eval Studio — reviewer edition
+# Telegraph Evaluation Studio
 
-Local-first evaluation material QA and readiness workbench for WEB_SEARCH_GENERAL. This isolated edition includes only fictional sample data and application code. It is not a submission uploader. Live public protocol reads are real; historical contribution numbers are documented separately in CONTRIBUTION-EVIDENCE.md. Do not submit the fixture.
+A local-first evidence and readiness workbench for Telegraph's WEB_SEARCH_GENERAL evaluation flow.
 
-## Run (no account or spending required)
-1. Install Node.js 24+ and Python (a version supported by the official adapter kit). No npm dependencies are required. Run npm test to execute the 83 included offline unit and adversarial tests across 13 test files. The private project-only integrated test and the live contribution-handoff test are intentionally not included.
-2. Clone the official adapter kit from https://github.com/telegraphprotocol/telegraph-wasm-baseline and check out commit 1ed063e2f0066cfaf0e124d66ec6a17b7a6121fd. Follow its README and install its dependencies in the Python environment available as python. Set TELEGRAPH_ADAPTER_KIT to its absolute path before starting the app.
-3. From this directory, run: cd app; npm start. Open http://127.0.0.1:4188. The app binds to loopback only. To use another port set PORT before starting.
-4. Click Load synthetic 60-row fixture. Inspect Material review and the companion ledger. Run the official quality checker under Quality gates. In the verified run the official checker processed all 60 rows and returned FAIL (surface probe 95.6%). This deliberately retained failure illustrates why preflight alone is insufficient; the real historical contribution checker results are documented separately.
-5. Refresh live network evidence. Five public GET endpoints are queried; own-row readback is intentionally not configured. Run readiness, then inspect the evidence layers and export the sanitized manifest. The verified reviewer result is READINESS NOT VERIFIED: the fixture is not a protocol contribution and contributor readback is intentionally absent. No ranking-improvement claim is made.
-6. Negative case: import invalid-duplicate.jsonl with no CSV. Preflight must refuse it and preserve the previously imported 60 rows. Reopen Material review and confirm the unchanged pack hash.
+The public repository is a **synthetic reviewer edition**. It contains a 60-pair synthetic fixture and four public reference cases. It does not contain the original contribution, raw private account readback, personal contributor address, private source material or credentials.
 
-## Privacy and boundaries
-No original evaluation pairs, contributor address, private state, source assets, credentials or private audit history are included. The fictional source register explains the fixture; example.invalid links intentionally do not resolve. The reviewer build disables contribution handoff and candidate export server-side. It does not attest synthetic content. See CONTRIBUTION-EVIDENCE.md for historical aggregate evidence, and SYNTHETIC-SOURCES.md for the fixture.
+Eval Studio prepares evidence locally. It does not sign or upload protocol submissions, register an adapter, bond, spend funds or write to Telegraph.
 
-To use PowerShell: $env:TELEGRAPH_ADAPTER_KIT = 'C:\path\to\telegraph-wasm-baseline'; cd app; npm start
-On macOS/Linux: TELEGRAPH_ADAPTER_KIT=/absolute/path/to/telegraph-wasm-baseline npm start (from app/).
+## Run the reviewer edition
 
-## Verified reviewer acceptance
-38/38 fresh browser/API checks and 83/83 offline tests passed on November 28, 2026. See REVIEWER-ACCEPTANCE.md. This tests application behavior, including a real checker failure, not the fitness of the synthetic dataset for contribution.
+Requirements: Node.js 24 or newer.
 
-## Network, costs and troubleshooting
+```powershell
+cd app
+npm start
+```
 
-The reviewer uses read-only HTTPS GETs to the public Telegraph devnode (https://devnode.telegraphprotocol.com), not a production payment path or an on-chain transaction. Local import, tests and the official checker need no wallet, API key, paid request or adapter training. Internet access is needed for kit setup, documentation and live reads. If a public endpoint is unavailable, the readiness verdict must not assert fresh verified evidence. If the checker fails to start, confirm the pinned kit, Python dependencies and TELEGRAPH_ADAPTER_KIT path; do not substitute a simulated result. If port 4188 is occupied, set PORT to an available local port and use the printed loopback address. The checker FAIL on the synthetic fixture is expected and must not be hidden.
+Open http://127.0.0.1:4188 and select **Load synthetic 60-row fixture**.
 
-## Technical evidence
+No account, wallet, private key, API key or spending is required.
 
-- [Contribution evidence](CONTRIBUTION-EVIDENCE.md): the real historical submission and fresh private acceptance, distinct from this fictional demonstration.
-- [Mission coverage](MISSION-COVERAGE.md): the two official workflow needs and a public-source reference exercise.
-- [Reference cases](PUBLIC-REFERENCE-CASES.json): four separate educational questions, criteria and primary-source links; never submit them as this project's original material.
-- [Official documentation](https://anjoman.ai/docs/scoring/contribute-evaluation-data) and [Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md).
+## What reviewers can inspect
 
-This is an independent Season II hackathon project, not an official Telegraph product. Source is made available for review; third-party components remain under their original terms. No additional reuse license is asserted.
+The nine views cover:
+
+1. **Overview** — current evaluation status and evidence path.
+2. **Coverage** — mapping to the two documented WEB_SEARCH workflow needs.
+3. **Material** — synthetic preference-pair inventory and strict preflight.
+4. **Source verification** — synthetic source-evidence and review boundary.
+5. **Contribution** — local batch and receipt boundaries; no upload action.
+6. **Evidence** — provenance, source-review and evidence limitations.
+7. **Quality** — official checker result and sensitivity diagnostics.
+8. **Network** — five public read-only protocol GETs and resolver/module state.
+9. **History** — local audit and historical run inspection.
+
+The public reviewer build does not attempt the public `/mine` endpoint. The separate account-specific private GET is author-side evidence and is not included in this reviewer application.
+
+## Run the official dataset checker (optional)
+
+The reviewer application itself needs only Node.js 24+. To run the official checker from the Quality view, install the pinned Telegraph adapter kit separately:
+
+```powershell
+git clone https://github.com/telegraphprotocol/telegraph-wasm-baseline.git
+cd telegraph-wasm-baseline
+git checkout 1ed063e2f0066cfaf0e124d66ec6a17b7a6121fd
+python -m pip install -r requirements.txt
+$kit = (Get-Location).Path
+
+# In this same PowerShell window, point the reviewer app at the pinned kit:
+Set-Location 'C:\path\to\telegraph-eval-studio-public-sync\app'
+$env:TELEGRAPH_ADAPTER_KIT = $kit
+npm start
+```
+
+The checker runs locally; it does not submit material or write to Telegraph. The pinned kit and command are disclosed so reviewers can reproduce the recorded checker result. A CPU-only environment may be slow; no GPU is required merely to run `--check-data`.
+
+## Expected synthetic-fixture result
+
+The fixture is a deliberate negative control, not the original contribution. The official checker returns its expected negative result (95.6% surface probe), and the public fixture's readiness remains **NOT VERIFIED**. Do not interpret this as the result for the original submitted material.
+
+The original contribution's separate official exact-order checker result was **60/60 PASS**. Aggregate private account evidence and its limitations are documented in [CONTRIBUTION-EVIDENCE.md](CONTRIBUTION-EVIDENCE.md).
+
+## Validation
+
+- Public offline tests: **84/84 PASS** across 13 test files.
+- Public reviewer browser acceptance: see [REVIEWER-ACCEPTANCE.md](REVIEWER-ACCEPTANCE.md).
+- The private author-side workflow has a separate local regression suite; those private-only tests and raw evidence are not shipped in this repository.
+- The public reviewer app makes no external requests during ordinary page navigation. Network refresh is an explicit read-only action.
+
+## Live protocol observations
+
+The latest author-side read-only check (3 December 2026) confirms that `WEB_SEARCH_GENERAL` resolves to the inherited `WEB_SEARCH` judgment scorer (`routed=true`) and that the family lookup reports an active canonical registration. The contribution's 61 own records remain eligible but provenance-unverified. See [Contribution evidence and limitations](CONTRIBUTION-EVIDENCE.md) for the exact pool counts, snapshot fields and evidence boundaries. Refresh the Network view for a new timestamp; do not treat this dated summary as a live guarantee.
+
+## Reviewer and evidence documents
+
+- [Reviewer guide](REVIEWER-GUIDE.md)
+- [Contribution evidence and limitations](CONTRIBUTION-EVIDENCE.md)
+- [Dated live protocol snapshot](LIVE-PROTOCOL-STATE-2026-12-03.md)
+- [Reviewer acceptance](REVIEWER-ACCEPTANCE.md)
+- [Mission coverage](MISSION-COVERAGE.md)
+- [Synthetic source register](SYNTHETIC-SOURCES.md)
+- [Public file manifest](REVIEWER-MANIFEST.json)
+
+## Privacy and safety
+
+The repository excludes the original 60-row contribution, raw prompts and answers, private row identifiers, account-specific readback, source-review notes, local audit logs, private keys and machine-specific paths. The root and app-level ignore rules exclude local runtime state and credentials.
+
+The public reviewer fixture is not protocol evidence and is not represented as the original contribution.

@@ -1,0 +1,9 @@
+# Local reviewer state and developer credentials
+.local/
+runtime/
+config.json
+.env
+.env.*
+node_modules/
+*.log
+*.bak

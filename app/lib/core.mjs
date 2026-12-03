@@ -613,16 +613,19 @@ export function deriveReadiness({ material, quality, network, submissionBatches 
   const resolver = network?.endpoints?.resolver?.data?.resolve ?? null;
   const familyCount = Number(network?.endpoints?.family?.data?.count ?? 0);
   const childCount = Number(network?.endpoints?.child?.data?.count ?? 0);
+  const familyChampion = network?.endpoints?.family?.data?.intents?.WEB_SEARCH?.champion ?? null;
+  const familyCanonical = familyChampion?.activation_status === "active" &&
+    familyChampion?.stage === "canonical" && familyChampion?.is_champion === true;
   let evaluatorStatus = "NOT VERIFIED";
   let evaluatorReason = "Fresh resolver/module evidence is unavailable.";
   if (endpointFreshness.resolver && endpointFreshness.family && endpointFreshness.child) {
-    const canonical = Boolean(resolver) && resolver.generic_fallback === false &&
-      String(resolver.served_by || "").toUpperCase() !== "GENERIC" &&
-      familyCount > 0 && childCount > 0;
-    evaluatorStatus = canonical ? "PASS" : "BLOCKED";
-    evaluatorReason = canonical
-      ? `Resolver routes to ${resolver.served_by}; a matching module is listed.`
-      : `Resolver uses ${resolver?.served_by ?? "an unknown route"}; generic fallback=${String(resolver?.generic_fallback ?? "unknown")}; family/child module entries=${familyCount + childCount}.`;
+    const routedJudgment = Boolean(resolver) && resolver.routed === true &&
+      resolver.class === "judgment" && resolver.scorer === "judgment" &&
+      String(resolver.served_by || "").toUpperCase() !== "GENERIC" && familyCanonical;
+    evaluatorStatus = routedJudgment ? "PASS" : "BLOCKED";
+    evaluatorReason = routedJudgment
+      ? `WEB_SEARCH_GENERAL is routed through the inherited WEB_SEARCH judgment scorer; active canonical registration ${familyChampion.registration_id}. A child-specific module is not required for this inherited route.`
+      : `Resolver route is not confirmed as an active judgment path; served_by=${resolver?.served_by ?? "unknown"}, routed=${String(resolver?.routed ?? "unknown")}, scorer=${resolver?.scorer ?? "unknown"}, active family canonical=${String(familyCanonical)}.`;
   }
 
   const ledgerStatuses = material?.summary?.provenanceCounts ?? {};

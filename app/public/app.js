@@ -505,7 +505,7 @@ function renderSubmissionBatchHistory() {
 }
 
 function renderContribution() {
-  return "<section class='panel panel-pad'><div class='panel-kicker'>HISTORICAL CONTRIBUTION — NOT THIS FIXTURE</div><h2>61 eligible records</h2><p>Recorded readback, November 28, 2026: original batch of 60 stored, plus one separate record. All 61 were eligible with UNVERIFIED provenance. This public-safe reviewer edition does not query or expose the contributor address. The synthetic fixture has never been submitted.</p><p>Local candidate v70 is separately checker-tested but not uploaded. Per-row use and ranking impact are not established.</p><p>See CONTRIBUTION-EVIDENCE.md in the reviewer package for the timestamped aggregate record and limitations.</p></section>";
+  return "<section class='panel panel-pad'><div class='panel-kicker'>HISTORICAL CONTRIBUTION — NOT THIS FIXTURE</div><h2>61 eligible protocol records</h2><p>Author-side aggregate readback, refreshed 2 December 2026: the original batch is 60/60 eligible and the separate one-row follow-up is 1/1 eligible. Historical protocol row hashes reconcile across snapshots (61/61; zero missing and zero untracked). All 61 remain provenance-unverified. This is batch-level continuity, not exact local JSONL-to-protocol content identity.</p><p>This public reviewer edition uses synthetic data only and does not query or expose the contributor address or raw private account readback. The synthetic fixture has never been submitted.</p><p>Local candidate v70 is separately checker-tested but not uploaded. Active snapshot authority remains unbound; actual use is unknown and ranking impact is unsupported.</p><p>See CONTRIBUTION-EVIDENCE.md for the aggregate record and limitations.</p></section>";
 }
 
 function renderPrivateContributionUnused() {
@@ -562,7 +562,7 @@ function renderEvidence() {
   const sourceKinds = material.summary?.sourceKindCounts || {};
   const reviewCounts = material.summary?.reviewCounts || {};
   return `
-    <div class="warning-strip"><span class="warning-icon">!</span><div><strong>Current evidence boundary:</strong> the package has declared source URLs and explicit user content review, but all ${provenanceCounts.UNVERIFIED || 0} rows remain UNVERIFIED. No independent source attestation is inferred. The local JSONL rows are not individually matched to the protocol row hashes.</div></div>
+    <div class="warning-strip"><span class="warning-icon">!</span><div><strong>Current evidence boundary:</strong> all ${provenanceCounts.UNVERIFIED || 0} rows in the synthetic fixture remain UNVERIFIED. No independent source attestation is inferred. Separately, author-side historical protocol row hashes reconcile the original 60-row batch plus the separate one-row follow-up across snapshots (61/61). This is batch-level continuity only; exact local JSONL-to-protocol content identity remains UNVERIFIED.</div></div>
     <div class="grid evidence-summary mt-14">
       <div class="evidence-stat"><span>Declared source kind</span><strong>${escapeHtml(Object.keys(sourceKinds)[0] || "—")}</strong></div>
       <div class="evidence-stat"><span>Provenance unverified</span><strong>${provenanceCounts.UNVERIFIED || 0}/${material.rowCount}</strong></div>
@@ -701,6 +701,7 @@ function renderNetwork() {
   const pool = network.pool || {};
   const snapshot = pool.activeSnapshot || {};
   const endpoints = Object.entries(network.endpoints || {});
+  const publicEndpoints = endpoints.filter(([key]) => key !== "mine");
   const resolver = network.resolver || {};
   const intent = network.intent || {};
   const intentEndpoint = network.endpoints?.intent || {};
@@ -717,7 +718,7 @@ function renderNetwork() {
     ["Eligible pool rows",pool.eligible ?? "—","Latest pool status"],
     ["Eligible contributors",pool.eligibleSubmitters != null ? `${pool.eligibleSubmitters}/${pool.minSubmitters}` : "—","Minimum contributors required"],
     ["Active snapshot",snapshot.rows ?? "—",snapshot.published_at ? `Published ${formatDate(snapshot.published_at)}` : "No publication time"],
-    ["Resolver",resolver.servedBy || "—",resolver.genericFallback ? "Generic fallback active" : "Route not yet classified"]
+    ["Resolver",resolver.routed ? `${resolver.servedBy}${resolver.inherited ? " ? inherited" : ""}` : (resolver.servedBy || "?"),resolver.routed ? `${resolver.scorer || "unknown"} scorer ? routed` : (resolver.genericFallback ? "Generic fallback active" : "Route not yet classified")]
   ];
   return `
     <div class="flex-between wrap mb-12"><div><div class="panel-kicker">READ-ONLY TELEGRAPH EVIDENCE</div><p class="small muted">Fetched ${escapeHtml(formatDate(network.fetchedAt))} · snapshot ${escapeHtml(shortHash(network.snapshotId))}</p></div><button class="button button-primary button-small" type="button" data-action="refresh-network">↻ Refresh network</button></div>
@@ -736,16 +737,16 @@ function renderNetwork() {
       <div class="small muted mt-18">Registry fetch: ${escapeHtml(formatEvidenceTimestamp(intentEndpoint.fetchedAt))} · HTTP ${escapeHtml(intentEndpoint.httpStatus ?? "—")} · SHA-256 ${escapeHtml(shortHash(intentEndpoint.sha256))}</div>
       <p class="small mt-12">${escapeHtml(intentCompatibility.reason || "Compatibility has not been evaluated.")}</p>
     </section>
-    <div class="section-row"><div><h2>Endpoint evidence</h2><p>Each endpoint can fail independently. Failed or stale reads are not converted into a pass.</p></div>${badge(endpoints.every(([,ep])=>ep.status==="OK")?"PASS":"PARTIAL",`${endpoints.filter(([,ep])=>ep.status==="OK").length}/6 OK`)}</div>
+    <div class="section-row"><div><h2>Endpoint evidence</h2><p>Each endpoint can fail independently. Failed or stale reads are not converted into a pass.</p></div>${badge(publicEndpoints.length === 5 && publicEndpoints.every(([,ep])=>ep.status==="OK")?"PASS":"PARTIAL",`${publicEndpoints.filter(([,ep])=>ep.status==="OK").length}/5 PUBLIC GETS OK`)}</div>
     <section class="panel panel-pad"><div class="endpoint-list">${endpoints.map(([key,ep])=>`
       <div class="endpoint-row"><div class="endpoint-name">${escapeHtml(key.toUpperCase())}<div class="small muted mt-12">${ep.httpStatus ? "HTTP "+ep.httpStatus : "No HTTP response"}</div></div><div class="endpoint-path">${escapeHtml(ep.url || ep.error || "Not configured")}</div><div class="endpoint-meta">${badge(ep.status)}<small>${escapeHtml(formatEvidenceTimestamp(ep.fetchedAt))}</small></div></div>
     `).join("")}</div></section>
     <div class="section-row"><div><h2>Resolver and module registry</h2><p>Canonical scoring is distinct from the generic fallback.</p></div></div>
     <div class="grid grid-2">
-      <section class="panel panel-pad"><div class="panel-kicker">RESOLVER</div><h3 class="panel-title">${escapeHtml(resolver.servedBy || "Not verified")}</h3><p class="panel-subtitle">Generic fallback: ${escapeHtml(String(resolver.genericFallback ?? "unknown"))}</p>${badge(resolver.genericFallback ? "BLOCKED" : "NOT VERIFIED", resolver.genericFallback ? "GENERIC FALLBACK" : "ROUTE UNKNOWN")}</section>
-      <section class="panel panel-pad"><div class="panel-kicker">WASM MODULE LOOKUPS</div><h3 class="panel-title">${escapeHtml(network.modules?.family ?? "—")} family · ${escapeHtml(network.modules?.child ?? "—")} child</h3><p class="panel-subtitle">No canonical module is visible in the current public lookups.</p>${badge((network.modules?.family || 0)+(network.modules?.child || 0) > 0 ? "PRESENT" : "BLOCKED", "MODULE REGISTRY")}</section>
+      <section class="panel panel-pad"><div class="panel-kicker">RESOLVER</div><h3 class="panel-title">${escapeHtml(resolver.servedBy || "Not verified")}</h3><p class="panel-subtitle">Intent class: ${escapeHtml(resolver.class || "unknown")} ? scorer: ${escapeHtml(resolver.scorer || "unknown")} ? inherited: ${escapeHtml(String(resolver.inherited ?? "unknown"))}</p>${badge(resolver.routed ? "PASS" : (resolver.genericFallback ? "BLOCKED" : "NOT VERIFIED"), resolver.routed ? "JUDGMENT ROUTED" : (resolver.genericFallback ? "GENERIC FALLBACK" : "ROUTE UNKNOWN"))}</section>
+      <section class="panel panel-pad"><div class="panel-kicker">WASM MODULE LOOKUPS</div><h3 class="panel-title">${escapeHtml(network.modules?.family ?? "?")} family ? ${escapeHtml(network.modules?.child ?? "?")} child</h3><p class="panel-subtitle">${network.modules?.familyCanonical ? `Active canonical WEB_SEARCH registration ${escapeHtml(network.modules.familyChampion?.registrationId ?? "?")}. The child lookup is empty because WEB_SEARCH_GENERAL inherits the family scorer.` : "No active family canonical is confirmed by the current public lookups."}</p>${badge(network.modules?.familyCanonical ? "PASS" : "NOT VERIFIED", network.modules?.familyCanonical ? "ACTIVE FAMILY CANONICAL" : "MODULE REGISTRY UNKNOWN")}</section>
     </div>
-    <div class="warning-strip mt-14"><span class="warning-icon">!</span><div><strong>Eligibility is not actual use.</strong> The own-row endpoint exposes row status, but the inspected public reads do not expose per-row usage receipts. The product therefore reports actual use as UNKNOWN. Public readback intentionally omits row content and returns row_hash/case_id identities plus state only. Without a protocol-provided content mapping or a pre-upload row-level baseline, exact local JSONL-to-protocol identity cannot be verified.</div></div>
+    <div class="warning-strip mt-14"><span class="warning-icon">!</span><div><strong>Eligibility is not actual use.</strong> This public reviewer build does not attempt the /mine endpoint. A separate author-side private GET is documented only as aggregate evidence in CONTRIBUTION-EVIDENCE.md; it confirms eligibility, not per-row usage receipts. Actual use remains UNKNOWN. Historical batch-level row-hash continuity does not establish exact local JSONL-to-protocol content identity.</div></div>
     <div class="section-row"><div><h2>Active snapshot details</h2><p>Snapshot publication is separate from this refresh timestamp.</p></div></div>
     <section class="panel panel-pad"><div class="grid grid-4">
       <div><div class="panel-kicker">ROWS</div><strong>${snapshot.rows ?? "—"}</strong></div>

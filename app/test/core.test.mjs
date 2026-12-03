@@ -124,6 +124,31 @@ test("readiness keeps eligibility separate from measurement readiness and impact
   assert.equal(result.impactClaim.status, "UNSUPPORTED");
 });
 
+test("inherited WEB_SEARCH_GENERAL route recognizes the active family judgment evaluator without a child module", () => {
+  const material = validateMaterial({ jsonlText: jsonlFor(), ledgerCsvText: ledgerFor() });
+  material.packSha256 = "pack-test";
+  const fetchedAt = new Date().toISOString();
+  const endpoint = (data) => ({ status: "OK", httpStatus: 200, fetchedAt, data });
+  const network = {
+    fetchedAt,
+    endpoints: {
+      intent: endpoint({ class: "judgment" }),
+      pool: endpoint({ eligible_submitters: 6, min_submitters: 3, active_snapshot: { rows: 481, submitters: 6, qualification: 234, ranking: 247, published_at: fetchedAt } }),
+      mine: endpoint({ count: 61, rows: Array.from({ length: 61 }, () => ({ status: "eligible" })) }),
+      resolver: endpoint({ resolve: { intent: "WEB_SEARCH_GENERAL", class: "judgment", served_by: "WEB_SEARCH", inherited: true, scorer: "judgment", routed: true } }),
+      family: endpoint({ count: 8, intents: { WEB_SEARCH: { champion: { registration_id: 645, activation_status: "active", stage: "canonical", is_champion: true } } } }),
+      child: endpoint({ count: 0, intents: {} })
+    }
+  };
+  const quality = { runId: "qa-1", status: "PASS", checkedPairs: 2, inputSha256: "pack-test" };
+  const result = deriveReadiness({ material, quality, network });
+  assert.equal(result.layers.find((layer) => layer.id === "canonical-evaluator").status, "PASS");
+  assert.match(result.layers.find((layer) => layer.id === "canonical-evaluator").reason, /inherited WEB_SEARCH judgment scorer/);
+  assert.equal(result.layers.find((layer) => layer.id === "contributors").status, "PASS");
+  assert.equal(result.layers.find((layer) => layer.id === "actual-use").status, "UNKNOWN");
+  assert.equal(result.impactClaim.status, "UNSUPPORTED");
+});
+
 test("stale live evidence cannot produce a ready measurement verdict", () => {
   const now = Date.now();
   const fetchedAt = new Date(now - 16 * 60 * 1000).toISOString();

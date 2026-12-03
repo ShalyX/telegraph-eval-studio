@@ -187,13 +187,28 @@ function networkSummary(snapshot) {
     } : null,
     resolver: resolver ? {
       intent: resolver.intent,
+      class: resolver.class,
       servedBy: resolver.served_by,
-      genericFallback: resolver.generic_fallback,
-      scorer: resolver.scorer
+      inherited: resolver.inherited === true,
+      scorer: resolver.scorer,
+      routed: resolver.routed === true,
+      genericFallback: resolver.generic_fallback ?? (resolver.routed === true ? false : null)
     } : null,
     modules: {
       family: family?.count ?? null,
-      child: child?.count ?? null
+      child: child?.count ?? null,
+      familyCanonical: family?.intents?.WEB_SEARCH?.champion?.activation_status === "active" &&
+        family?.intents?.WEB_SEARCH?.champion?.stage === "canonical" &&
+        family?.intents?.WEB_SEARCH?.champion?.is_champion === true,
+      familyChampion: family?.intents?.WEB_SEARCH?.champion ? {
+        registrationId: family.intents.WEB_SEARCH.champion.registration_id,
+        activationStatus: family.intents.WEB_SEARCH.champion.activation_status,
+        stage: family.intents.WEB_SEARCH.champion.stage,
+        isChampion: family.intents.WEB_SEARCH.champion.is_champion,
+        recordedPromotionScore: family.intents.WEB_SEARCH.champion.eval_score,
+        recordedPromotionPairs: family.intents.WEB_SEARCH.champion.eval?.candidate_pairs ?? null,
+        updatedAt: family.intents.WEB_SEARCH.champion.updated_at
+      } : null
     }
   };
 }
