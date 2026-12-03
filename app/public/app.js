@@ -11,12 +11,12 @@ const PUBLIC_REVIEWER_MODE = document.querySelector('meta[name="public-reviewer"
 const pageCopy = {
   overview: ["Know what's ready.<br><em>Know what's missing.</em>", "A source-aware workbench for the evidence behind Telegraph evaluation readiness."],
   coverage: ["Coverage, made <em>explicit.</em>", "Map the real H2 search needs to the material prepared for WEB_SEARCH_GENERAL."],
-  material: ["Review the <em>material.</em>", "Inspect every local pair, its workflow mapping and the checks that protect the package."],
+  material: ["Review the <em>material.</em>", PUBLIC_REVIEWER_MODE ? "Inspect the synthetic 60-pair fixture, its workflow mapping and the checks that protect the package." : "Inspect every local pair, its workflow mapping and the checks that protect the package."],
   "source-review": ["Verify the <em>source.</em>", "Capture exact source passages, assess what they establish, and prepare separate review candidates without changing the submitted package."],
-  contribution: ["Track every <em>contribution.</em>", "Prepare exact packages, record Anjoman receipts, and follow protocol row states without overstating local identity."],
+  contribution: ["Track every <em>contribution.</em>", PUBLIC_REVIEWER_MODE ? "Historical contribution evidence is documented separately; this hosted view exposes no private account readback or submission controls." : "Prepare exact packages, record Anjoman receipts, and follow protocol row states without overstating local identity."],
   evidence: ["Evidence has <em>layers.</em>", "A declared source, a reviewed answer and an attested provenance record are not the same thing."],
-  quality: ["Quality before <em>execution.</em>", "Run the official adapter-kit dataset gate only after strict whole-file validation."],
-  network: ["The live <em>network state.</em>", "Read-only protocol evidence, refreshed from Telegraph and kept separate from local material."],
+  quality: ["Quality before <em>execution.</em>", PUBLIC_REVIEWER_MODE ? "Inspect the recorded official adapter-kit result and its failure evidence. The hosted reviewer view cannot execute checks." : "Run the official adapter-kit dataset gate only after strict whole-file validation."],
+  network: ["The live <em>network state.</em>", PUBLIC_REVIEWER_MODE ? "A dated, read-only Telegraph protocol snapshot. This hosted reviewer view does not refresh or modify network state." : "Read-only protocol evidence, refreshed from Telegraph and kept separate from local material."],
   history: ["Every run leaves a <em>record.</em>", "Inspect readiness runs, source-review changes and verified local recovery snapshots."]
 };
 
@@ -130,6 +130,15 @@ function render() {
   if (activeView === "quality") root.innerHTML = renderQuality();
   if (activeView === "network") root.innerHTML = renderNetwork();
   if (activeView === "history") root.innerHTML = renderHistory();
+  if (PUBLIC_REVIEWER_MODE) {
+    const safeActions = new Set(["view-network", "load-rows", "open-history-run", "compare-latest-runs"]);
+    root.querySelectorAll("button[data-action]").forEach((button) => {
+      if (!safeActions.has(button.dataset.action)) {
+        button.disabled = true;
+        button.title = "Disabled in the read-only public reviewer instance.";
+      }
+    });
+  }
 }
 
 function renderEmpty(title, copy, action = "load-current") {
