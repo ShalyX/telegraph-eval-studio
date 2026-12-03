@@ -8,7 +8,7 @@ The public repository is a **synthetic reviewer edition**. It contains a 60-pair
 
 **Hosted reviewer app:** https://caraxes-api.tail5a7dd1.ts.net/
 
-The hosted instance is read-only and uses only the synthetic fixture. Its dated public protocol snapshot was captured at `2026-12-03T02:26:48Z`. It does not expose the original contribution, private account readback, credentials or submission controls. Use the local instructions below to run the full interactive workbench.
+The hosted instance is read-only and uses only the synthetic fixture. Its dated public protocol snapshot was captured at `2026-12-03T02:42:49Z`. It does not expose the original contribution, private account readback, credentials or submission controls. Use the local instructions below to run the full interactive workbench.
 
 Eval Studio prepares evidence locally. It does not sign or upload protocol submissions, register an adapter, bond, spend funds or write to Telegraph.
 
