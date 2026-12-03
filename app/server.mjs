@@ -39,6 +39,8 @@ const ADAPTER_KIT_DIR = configuredAdapterKit ? resolve(configuredAdapterKit) : "
 const API_BASE = "https://devnode.telegraphprotocol.com";
 const PORT = Number(process.env.PORT || 4188);
 const HOST = "127.0.0.1";
+const PUBLIC_REVIEWER_MODE = process.env.PUBLIC_REVIEWER_MODE === "1";
+const PUBLIC_REVIEWER_HOST = String(process.env.PUBLIC_REVIEWER_HOST || "").trim().toLowerCase();
 const MAX_BODY = 10 * 1024 * 1024;
 const MAX_EVIDENCE_AGE_MS = 15 * 60 * 1000;
 
@@ -361,9 +363,15 @@ function checkLocalRequest(req) {
   const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(remote);
   if (!loopback) return "Local-only server rejected a non-loopback connection.";
   const allowedHosts = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
-  if (req.headers.host && !allowedHosts.has(req.headers.host.toLowerCase())) {
-    return "Unexpected Host header.";
+  const host = String(req.headers.host || "").toLowerCase();
+  if (PUBLIC_REVIEWER_MODE) {
+    if (!PUBLIC_REVIEWER_HOST || host !== PUBLIC_REVIEWER_HOST) return "Unexpected public reviewer Host header.";
+    const origin = req.headers.origin;
+    if (origin && origin !== `https://${PUBLIC_REVIEWER_HOST}`) return "Cross-origin request rejected.";
+    if (!["GET", "HEAD"].includes(req.method || "GET")) return "This hosted reviewer instance is read-only.";
+    return null;
   }
+  if (req.headers.host && !allowedHosts.has(host)) return "Unexpected Host header.";
   const origin = req.headers.origin;
   if (origin && ![`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`].includes(origin)) {
     return "Cross-origin request rejected.";
@@ -730,7 +738,7 @@ async function handleApi(req, res, url) {
     const auditCheck = auditStatus();
     return sendJson(res, 200, {
       ok: true,
-      localOnly: true,
+      localOnly: !PUBLIC_REVIEWER_MODE,
       host: HOST,
       port: PORT,
       node: process.version,
@@ -1423,7 +1431,8 @@ function contentType(path) {
     ".js": "text/javascript; charset=utf-8",
     ".mjs": "text/javascript; charset=utf-8",
     ".svg": "image/svg+xml",
-    ".json": "application/json; charset=utf-8"
+    ".json": "application/json; charset=utf-8",
+    ".mp4": "video/mp4"
   })[extension] || "application/octet-stream";
 }
 
@@ -1441,7 +1450,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/")) return await handleApi(req, res, url);
     if (req.method !== "GET" && req.method !== "HEAD") return sendText(res, 405, "Method not allowed.");
 
-    const requested = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
+    const requested = url.pathname === "/" ? (PUBLIC_REVIEWER_MODE ? "index.public.html" : "index.html") : decodeURIComponent(url.pathname.slice(1));
     const filePath = resolve(PUBLIC_DIR, requested);
     if (!filePath.startsWith(PUBLIC_DIR + sep) && filePath !== join(PUBLIC_DIR, "index.html")) {
       return sendText(res, 403, "Forbidden.");

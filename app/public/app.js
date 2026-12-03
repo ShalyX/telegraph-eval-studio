@@ -6,6 +6,7 @@ let materialRows = [];
 let activeView = "overview";
 let toastHandle = null;
 let lastHandoff = null;
+const PUBLIC_REVIEWER_MODE = document.querySelector('meta[name="public-reviewer"]')?.content === "true";
 
 const pageCopy = {
   overview: ["Know what's ready.<br><em>Know what's missing.</em>", "A source-aware workbench for the evidence behind Telegraph evaluation readiness."],
@@ -63,6 +64,11 @@ function toast(message, kind = "info") {
 }
 
 async function api(path, options = {}) {
+  if (PUBLIC_REVIEWER_MODE && !["GET", "HEAD"].includes(options.method || "GET")) {
+    const error = new Error("This public reviewer instance is read-only. Use the repository instructions to run the full local workbench.");
+    error.status = 403;
+    throw error;
+  }
   const response = await fetch(path, {
     method: options.method || "GET",
     headers: options.body !== undefined ? { "Content-Type": "application/json" } : {},
