@@ -32,3 +32,17 @@ test("narrow phone quick-state wraps into two visible columns", () => {
   assert.match(css, /\.quick-state \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /\.quick-state-divider \{ display: none; \}/);
 });
+
+test("public reviewer reports the synthetic fixture's actual unreviewed state", () => {
+  assert.match(client, /No approvals recorded/);
+  assert.match(client, /Content review is not recorded/);
+  assert.match(client, /NOT REVIEWED/);
+  assert.doesNotMatch(client, /current 60 rows are marked USER APPROVED/i);
+});
+
+test("material inventory distinguishes loading, empty filters and failed row fetches", () => {
+  assert.match(client, /Loading material rows/);
+  assert.match(client, /No rows match this filter/);
+  assert.match(client, /Material rows could not be loaded/);
+  assert.match(client, /materialRowsLoaded = true/);
+});

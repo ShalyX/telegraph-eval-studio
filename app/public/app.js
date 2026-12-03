@@ -3,6 +3,8 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 let appState = null;
 let materialRows = [];
+let materialRowsLoaded = false;
+let materialRowsError = false;
 let activeView = "overview";
 let toastHandle = null;
 let lastHandoff = null;
@@ -256,7 +258,7 @@ function renderOverview() {
         <div class="panel-head"><div><h2 class="panel-title">Coverage snapshot</h2><p class="panel-subtitle">Two documented workflow needs across two missions.</p></div><button class="button button-quiet button-small" type="button" data-view="coverage">Explore →</button></div>
         <div class="evidence-stat"><span>Company / supply-chain mentions</span><strong>${companyCount}</strong></div>
         <div class="evidence-stat mt-12"><span>Current result ranking</span><strong>${rankingCount}</strong></div>
-        <div class="warning-strip mt-12"><span class="warning-icon">i</span><div><strong>Provenance remains unverified.</strong><br>All ${material.summary?.unverifiedProvenanceRows ?? 0} ledger rows are marked UNVERIFIED, even though content review is approved.</div></div>
+        <div class="warning-strip mt-12"><span class="warning-icon">i</span><div><strong>Content review is not recorded.</strong><br>${material.summary?.reviewCounts?.["NOT REVIEWED"] ?? 0} rows are marked NOT REVIEWED; ${material.summary?.unverifiedProvenanceRows ?? 0} rows also remain provenance UNVERIFIED.</div></div>
       </section>
     </div>
 
@@ -351,7 +353,7 @@ function renderMaterial() {
     <div class="grid grid-4">
       ${metricCard("ROWS LOADED", material.rowCount, `<strong>${material.ok ? "Strict preflight passed" : "Review issues"}</strong>`, "▤")}
       ${metricCard("LEDGER ALIGNMENT", material.ledgerStatus, `<strong>${material.ledgerAligned ? "Row-by-row matched" : "Not fully matched"}</strong>`, "◎")}
-      ${metricCard("USER REVIEW", summary.userApprovedRows ?? 0, "<strong>Explicit content approval</strong>", "✓")}
+      ${metricCard("USER REVIEW", summary.userApprovedRows ?? 0, summary.userApprovedRows ? "<strong>Explicit approvals recorded</strong>" : "<strong>No approvals recorded</strong>", "✓")}
       ${metricCard("PROVENANCE", summary.unverifiedProvenanceRows ?? 0, "<strong>Still unverified</strong>", "?")}
     </div>
     <div class="section-row"><div><h2>Material inventory</h2><p>Local pair data is never sent to Telegraph by this app.</p></div><div class="flex-between"><button class="button button-secondary button-small" type="button" data-action="load-current">Load synthetic fixture</button><button class="button button-quiet button-small" type="button" data-action="load-rows">Refresh table</button></div></div>
@@ -360,13 +362,18 @@ function renderMaterial() {
       <div class="table-wrap"><table class="data-table"><thead><tr><th>ROW</th><th>COVERAGE CLUSTER</th><th>WORKFLOW</th><th>SOURCE</th><th>REVIEW</th><th>PROVENANCE</th><th></th></tr></thead><tbody id="materialRowsBody">${renderMaterialRows(materialRows)}</tbody></table></div>
       <div class="table-note">Select a row to inspect its prompt and answer pair locally. The companion ledger is matched by row order and exact content, not by a guessed identifier.</div>
     </section>
-    <div class="warning-strip mt-14"><span class="warning-icon">i</span><div><strong>Review approval is not source attestation.</strong> The current 60 rows are marked USER APPROVED, but their source kind is LLM and provenance is UNVERIFIED. The product preserves that distinction.</div></div>
+    <div class="warning-strip mt-14"><span class="warning-icon">i</span><div><strong>Content review and source attestation are separate.</strong> ${summary.reviewCounts?.["NOT REVIEWED"] ?? 0} synthetic rows are marked NOT REVIEWED. Their declared source kind is LLM and their provenance remains UNVERIFIED.</div></div>
     <div class="section-row"><div><h2>Package fingerprints</h2><p>Every quality run is bound to these exact file bytes.</p></div></div>
     <section class="panel panel-pad"><div class="grid grid-2"><div><div class="panel-kicker">JSONL SHA-256</div><div class="hash">${escapeHtml(material.packSha256)}</div></div><div><div class="panel-kicker">LEDGER CSV SHA-256</div><div class="hash">${escapeHtml(material.ledgerSha256 || "No companion ledger")}</div></div></div></section>`;
 }
 
 function renderMaterialRows(rows) {
-  if (!rows.length) return '<tr><td colspan="7" class="muted">No rows match this filter.</td></tr>';
+  if (!rows.length) {
+    const message = materialRowsError
+      ? "Material rows could not be loaded. Use Refresh table to retry."
+      : materialRowsLoaded ? "No rows match this filter." : "Loading material rows…";
+    return `<tr><td colspan="7" class="muted">${message}</td></tr>`;
+  }
   return rows.map((row) => {
     const ledger = row.ledger || {};
     return `<tr>
@@ -822,9 +829,14 @@ async function loadState() {
 }
 
 async function loadMaterialRows() {
+  materialRowsLoaded = false;
+  materialRowsError = false;
+  const initialBody = $("#materialRowsBody");
+  if (initialBody) initialBody.innerHTML = renderMaterialRows([]);
   try {
     const result = await api("/api/material/rows");
     materialRows = result.rows || [];
+    materialRowsLoaded = true;
     if (activeView === "source-review") render();
     const body = $("#materialRowsBody");
     if (body) body.innerHTML = renderMaterialRows(materialRows);
@@ -832,6 +844,11 @@ async function loadMaterialRows() {
     if (reviewBody) reviewBody.innerHTML = renderSourceReviewRows(materialRows);
   } catch {
     materialRows = [];
+    materialRowsLoaded = true;
+    materialRowsError = true;
+    const body = $("#materialRowsBody");
+    if (body) body.innerHTML = renderMaterialRows([]);
+    toast("Material rows could not be loaded. Refresh table to retry.", "error");
   }
 }
 
